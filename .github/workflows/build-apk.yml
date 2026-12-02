@@ -27,12 +27,26 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK 36
+        run: |
+          set +o pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_MANAGER=$(command -v sdkmanager || find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          if [ -n "$SDK_MANAGER" ]; then
+            yes | "$SDK_MANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDK_MANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          else
+            echo "sdkmanager not found; relying on preinstalled SDK"
+          fi
 
       - name: Install dependencies & sync offline web assets
         run: |
           npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
           npm run android:sync
 
       - name: Build Debug APK
