@@ -119,7 +119,7 @@ export function CoverScreen({ onStart, completedCount }: CoverScreenProps) {
         <span aria-hidden="true" className="mx-2">·</span>
         <span>Simulasi Interaktif</span>
         <span aria-hidden="true" className="mx-2">·</span>
-        <span>Kuis &amp; Forum Refleksi</span>
+        <span>Kuis Evaluasi Interaktif</span>
       </footer>
     </div>
   );

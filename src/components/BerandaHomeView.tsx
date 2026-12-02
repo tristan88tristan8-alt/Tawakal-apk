@@ -3,9 +3,11 @@ import { ArrowRight, CheckCircle2, MessageCircle, Square, Volume2, VolumeX } fro
 import { motion } from 'motion/react';
 import { MATERIAL_TOPICS } from '../data/tawakalData';
 import { SpeechNarratorState } from '../hooks/useSpeechNarrator';
+import { playUiSound } from '../utils/soundEffects';
 import { ArabicMedallion } from './ArabicMedallion';
 import { MenuTopicIllustration } from './MenuTopicIllustration';
 import { Santri3DCanvas } from './Santri3DCanvas';
+import { TopicAnimatedBackdrop } from './TopicAnimatedBackdrop';
 
 interface BerandaHomeViewProps {
   userName: string;
@@ -24,20 +26,20 @@ const GUIDE_TIPS = [
 function getBerandaCardPalette(topicId: number) {
   switch (topicId) {
     case 1:
-      return 'bg-[#F5DFBF] border-[#E7C89E] hover:border-[#B98541]';
+      return 'border-[#E2BF90] hover:border-[#B98541]';
     case 2:
-      return 'bg-[#CBE6E0] border-[#AED4CC] hover:border-[#0D7A72]';
+      return 'border-[#A7CFC6] hover:border-[#0D7A72]';
     case 3:
-      return 'bg-[#C2E2EB] border-[#A4CEDB] hover:border-[#0E7490]';
+      return 'border-[#9ECAD7] hover:border-[#0E7490]';
     case 4:
-      return 'bg-[#E2EBBF] border-[#C9D89A] hover:border-[#65842A]';
+      return 'border-[#C5D594] hover:border-[#65842A]';
     case 5:
-      return 'bg-[#DED4EE] border-[#C6B9DF] hover:border-[#6D5B97]';
+      return 'border-[#C1B4DC] hover:border-[#6D5B97]';
     case 6:
-      return 'bg-[#D5E5B4] border-[#BCD192] hover:border-[#4D7C0F]';
+      return 'border-[#B5CC8B] hover:border-[#4D7C0F]';
     case 7:
     default:
-      return 'bg-[#F2D9C7] border-[#E1BEA6] hover:border-[#9A5B36]';
+      return 'border-[#DFB89E] hover:border-[#9A5B36]';
   }
 }
 
@@ -71,6 +73,7 @@ export function BerandaHomeView({
     : GUIDE_TIPS[tipIndex];
 
   const handleCharacterInteract = () => {
+    playUiSound('select');
     setGestureTrigger((g) => g + 1);
     if (selectedTopic) {
       narrator.speak(selectedTopic.spokenIntro);
@@ -87,6 +90,7 @@ export function BerandaHomeView({
       return;
     }
 
+    playUiSound('select');
     const topic = MATERIAL_TOPICS.find((t) => t.id === topicId);
     setSelectedTopicId(topicId);
     setGestureTrigger((g) => g + 1);
@@ -100,17 +104,29 @@ export function BerandaHomeView({
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-[#E3D9C4] bg-[#F7F0DF] shadow-[0_14px_40px_rgba(20,34,52,0.08)]">
-      {/* Integrated Classroom Illustration Background (Image 1) */}
-      <img
+      {/* Live Animated TPQ Classroom Background (Image 1 with slow parallax & sunlight drift) */}
+      <motion.img
         src="/assets/aistudio/IMG-20261202-WA0000_f3221435.jpg"
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
+        animate={{ scale: [1.03, 1.1, 1.03], x: [-8, 8, -8], y: [-4, 4, -4] }}
+        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
         className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-50"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ x: ['-15%', '15%', '-15%'], opacity: [0.3, 0.65, 0.3] }}
+        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+        style={{
+          background:
+            'linear-gradient(120deg, transparent 20%, rgba(255, 232, 168, 0.42) 48%, transparent 76%)'
+        }}
+        className="pointer-events-none absolute -inset-10 blur-xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF5E9]/86 via-[#F7F0DF]/64 to-[#F3EAD5]/92"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF5E9]/82 via-[#F7F0DF]/58 to-[#F3EAD5]/90"
       />
 
       <div className="relative z-10 px-3 sm:px-6 pt-3.5 pb-4 sm:py-5">
@@ -120,7 +136,7 @@ export function BerandaHomeView({
             <h1 className="text-base sm:text-2xl font-extrabold tracking-tight text-[#142234] uppercase leading-none">
               BELAJAR TAWAKAL
             </h1>
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-600 truncate">
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-700 font-medium truncate">
               Assalamualaikum, {userName}!
             </p>
           </div>
@@ -129,7 +145,7 @@ export function BerandaHomeView({
             <button
               type="button"
               onClick={narrator.toggleMute}
-              className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-[40px] px-2.5 py-1 rounded-full bg-white/85 border border-[#DFD5C0] text-[11px] sm:text-xs font-semibold text-[#142234] hover:border-[#0D7A72] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-[40px] px-2.5 py-1 rounded-full bg-white/90 border border-[#DFD5C0] text-[11px] sm:text-xs font-semibold text-[#142234] hover:border-[#0D7A72] transition-colors cursor-pointer"
               aria-label={narrator.isMuted ? 'Aktifkan suara narasi' : 'Bisukan suara narasi'}
             >
               {narrator.isMuted ? (
@@ -188,13 +204,16 @@ export function BerandaHomeView({
                 selectedTopic ? completedTopicIds.includes(selectedTopic.id) : false
               }
               onOpenFullTopic={onOpenTopic}
-              onClearSelection={() => setSelectedTopicId(null)}
+              onClearSelection={() => {
+                playUiSound('back');
+                setSelectedTopicId(null);
+              }}
             />
           </div>
         </div>
 
         {/* Compact Live Speech Caption Strip */}
-        <div className="relative z-20 -mt-1 mb-2.5 rounded-xl bg-white/92 border border-[#DFD5C0] px-3 py-2 shadow-[0_4px_14px_rgba(20,34,52,0.05)] flex items-center justify-between gap-2.5">
+        <div className="relative z-20 -mt-1 mb-2.5 rounded-xl bg-white/94 border border-[#DFD5C0] px-3 py-2 shadow-[0_4px_14px_rgba(20,34,52,0.06)] flex items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1 flex items-start gap-2">
             <MessageCircle className="w-3.5 h-3.5 text-[#0D7A72] shrink-0 mt-0.5" />
             <p className="text-[11px] sm:text-xs text-[#142234] leading-snug line-clamp-2">
@@ -221,7 +240,7 @@ export function BerandaHomeView({
           )}
         </div>
 
-        {/* 3. Compact 7-Card Grid Directly Visible Without Scrolling */}
+        {/* 3. Compact 7-Card Grid Directly Visible Without Scrolling (Each with Moving Realistic Background) */}
         <section aria-label="Menu 7 Materi Tawakal" className="relative z-20 space-y-2 sm:space-y-2.5">
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {firstSixTopics.map((topic) => {
@@ -241,17 +260,21 @@ export function BerandaHomeView({
                   onMouseLeave={() => setHoveredTopicId(null)}
                   onFocus={() => setHoveredTopicId(topic.id)}
                   onBlur={() => setHoveredTopicId(null)}
-                  className={`group relative text-left rounded-xl sm:rounded-2xl border p-2 sm:p-3 transition-all cursor-pointer flex flex-col justify-between min-h-[96px] sm:min-h-[120px] ${
+                  className={`group relative overflow-hidden text-left rounded-xl sm:rounded-2xl border p-2 sm:p-3 transition-all cursor-pointer flex flex-col justify-between min-h-[96px] sm:min-h-[120px] ${
                     isInCircle
-                      ? 'border-dashed border-2 border-[#0D7A72] bg-white/70 shadow-inner'
+                      ? 'border-dashed border-2 border-[#0D7A72] bg-white/80 shadow-inner'
                       : `${palette} ${
                           isFocused
-                            ? 'ring-2 ring-white shadow-[0_10px_20px_rgba(20,34,52,0.12)] -translate-y-0.5'
-                            : 'shadow-[0_3px_8px_rgba(20,34,52,0.05)] hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(20,34,52,0.09)]'
+                            ? 'ring-2 ring-white shadow-[0_10px_20px_rgba(20,34,52,0.14)] -translate-y-0.5'
+                            : 'shadow-[0_4px_12px_rgba(20,34,52,0.07)] hover:-translate-y-0.5 hover:shadow-[0_10px_18px_rgba(20,34,52,0.12)]'
                         }`
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-1">
+                  {!isInCircle && (
+                    <TopicAnimatedBackdrop topicId={topic.id} variant="card" />
+                  )}
+
+                  <div className="relative z-10 flex items-start justify-between gap-1">
                     <span className="text-xs sm:text-base font-extrabold text-[#142234] tabular-nums leading-none">
                       {topic.id}.
                     </span>
@@ -270,18 +293,19 @@ export function BerandaHomeView({
                   </div>
 
                   <div
-                    className={`my-1 flex items-center justify-center transition-all ${
+                    className={`relative z-10 my-1 flex items-center justify-center transition-all ${
                       isInCircle ? 'opacity-45 scale-90' : 'group-hover:scale-105'
                     }`}
                   >
                     <MenuTopicIllustration
                       topicId={topic.id}
+                      boosted={isFocused}
                       className="w-8 h-8 sm:w-10 sm:h-10"
                     />
                   </div>
 
                   <h2
-                    className={`text-center text-[10.5px] sm:text-xs font-bold leading-tight line-clamp-2 ${
+                    className={`relative z-10 text-center text-[10.5px] sm:text-xs font-bold leading-tight line-clamp-2 ${
                       isInCircle ? 'text-slate-600' : 'text-[#142234]'
                     }`}
                   >
@@ -308,17 +332,19 @@ export function BerandaHomeView({
                 onMouseLeave={() => setHoveredTopicId(null)}
                 onFocus={() => setHoveredTopicId(seventhTopic.id)}
                 onBlur={() => setHoveredTopicId(null)}
-                className={`group w-full text-left rounded-xl sm:rounded-2xl border px-3 py-2.5 sm:px-4 sm:py-3 transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
+                className={`group relative overflow-hidden w-full text-left rounded-xl sm:rounded-2xl border px-3 py-2.5 sm:px-4 sm:py-3 transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
                   isInCircle7
-                    ? 'border-dashed border-2 border-[#0D7A72] bg-white/70 shadow-inner'
+                    ? 'border-dashed border-2 border-[#0D7A72] bg-white/80 shadow-inner'
                     : `${getBerandaCardPalette(seventhTopic.id)} ${
                         hoveredTopicId === seventhTopic.id
-                          ? 'ring-2 ring-white shadow-[0_10px_20px_rgba(20,34,52,0.12)]'
-                          : 'shadow-[0_3px_8px_rgba(20,34,52,0.05)] hover:shadow-[0_8px_16px_rgba(20,34,52,0.09)]'
+                          ? 'ring-2 ring-white shadow-[0_10px_20px_rgba(20,34,52,0.14)]'
+                          : 'shadow-[0_4px_12px_rgba(20,34,52,0.07)] hover:shadow-[0_10px_18px_rgba(20,34,52,0.12)]'
                       }`
                 }`}
               >
-                <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                {!isInCircle7 && <TopicAnimatedBackdrop topicId={7} variant="card" />}
+
+                <div className="relative z-10 flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                   <span className="text-sm sm:text-base font-extrabold text-[#142234] tabular-nums shrink-0">
                     7.
                   </span>
@@ -329,6 +355,7 @@ export function BerandaHomeView({
                   >
                     <MenuTopicIllustration
                       topicId={7}
+                      boosted={hoveredTopicId === 7}
                       className="w-8 h-8 sm:w-9 sm:h-9"
                     />
                   </div>
@@ -348,7 +375,7 @@ export function BerandaHomeView({
                   </div>
                 </div>
 
-                <span className="text-[11px] sm:text-xs font-semibold text-[#0D7A72] shrink-0 inline-flex items-center gap-1">
+                <span className="relative z-10 text-[11px] sm:text-xs font-semibold text-[#0D7A72] shrink-0 inline-flex items-center gap-1">
                   {isInCircle7 ? (
                     <>
                       <span>Buka</span>

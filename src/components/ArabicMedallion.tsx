@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { MaterialTopic } from '../data/tawakalData';
 import { MenuTopicIllustration } from './MenuTopicIllustration';
+import { TopicAnimatedBackdrop } from './TopicAnimatedBackdrop';
 
 interface ArabicMedallionProps {
   completedCount: number;
@@ -142,19 +143,21 @@ export function ArabicMedallion({
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.78, y: -12 }}
                   transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-                  className={`w-full h-full rounded-full px-2.5 sm:px-4 py-2 flex flex-col items-center justify-center text-center cursor-pointer hover:brightness-[0.98] transition-all ${getCircleToneClasses(
+                  className={`relative overflow-hidden w-full h-full rounded-full px-2.5 sm:px-4 py-2 flex flex-col items-center justify-center text-center cursor-pointer hover:brightness-[0.98] transition-all ${getCircleToneClasses(
                     selectedTopic.cardTone
                   )}`}
                   aria-label={`Buka materi lengkap ${selectedTopic.title}`}
                 >
-                  <div className="flex items-center justify-center gap-1 text-[9px] sm:text-[11px] font-extrabold tracking-[0.12em] text-[#0D7A72] uppercase tabular-nums">
+                  <TopicAnimatedBackdrop topicId={selectedTopic.id} variant="card" />
+
+                  <div className="relative z-10 flex items-center justify-center gap-1 text-[9px] sm:text-[11px] font-extrabold tracking-[0.12em] text-[#0D7A72] uppercase tabular-nums">
                     <span>Materi {selectedTopic.numberLabel}</span>
                     {isSelectedCompleted && (
                       <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0D7A72]" />
                     )}
                   </div>
 
-                  <div className={compact ? 'my-0.5 sm:my-1' : 'my-1.5'}>
+                  <div className={`relative z-10 ${compact ? 'my-0.5 sm:my-1' : 'my-1.5'}`}>
                     <MenuTopicIllustration
                       topicId={selectedTopic.id}
                       boosted
@@ -163,14 +166,14 @@ export function ArabicMedallion({
                   </div>
 
                   <h3
-                    className={`font-extrabold text-[#142234] leading-tight line-clamp-2 px-0.5 ${
+                    className={`relative z-10 font-extrabold text-[#142234] leading-tight line-clamp-2 px-0.5 ${
                       compact ? 'text-[10.5px] sm:text-xs' : 'text-xs sm:text-sm'
                     }`}
                   >
                     {selectedTopic.shortTitle}
                   </h3>
 
-                  <span className="mt-1 inline-flex items-center gap-0.5 text-[9.5px] sm:text-[11px] font-semibold text-[#0D7A72]">
+                  <span className="relative z-10 mt-1 inline-flex items-center gap-0.5 text-[9.5px] sm:text-[11px] font-semibold text-[#0D7A72]">
                     <span>Buka</span>
                     <ArrowRight className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                   </span>

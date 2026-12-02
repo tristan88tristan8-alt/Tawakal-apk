@@ -1,31 +1,21 @@
 import { useEffect, useState } from 'react';
-import {
-  ClipboardList,
-  Home,
-  MessageSquare,
-  User
-} from 'lucide-react';
+import { ClipboardList, Home, User } from 'lucide-react';
 import { BerandaHomeView } from './components/BerandaHomeView';
 import { CoverScreen } from './components/CoverScreen';
-import { ForumView } from './components/ForumView';
 import { MaterialDetailView } from './components/MaterialDetailView';
 import { ProfileView } from './components/ProfileView';
 import { QuizView } from './components/QuizView';
 import { useSpeechNarrator } from './hooks/useSpeechNarrator';
-import {
-  ForumPost,
-  INITIAL_FORUM_POSTS,
-  MATERIAL_TOPICS
-} from './data/tawakalData';
+import { MATERIAL_TOPICS } from './data/tawakalData';
+import { playUiSound, setUiSoundMuted } from './utils/soundEffects';
 
-type MainTab = 'home' | 'quiz' | 'forum' | 'profile';
+type MainTab = 'home' | 'quiz' | 'profile';
 
 interface StoredState {
   userName: string;
   completedTopicIds: number[];
   checkedHabits: string[];
   bestScore: number | null;
-  forumPosts: ForumPost[];
 }
 
 const STORAGE_KEY = 'belajar-tawakal-kelompok1-v1';
@@ -34,8 +24,7 @@ const DEFAULT_STATE: StoredState = {
   userName: 'Sahabat',
   completedTopicIds: [],
   checkedHabits: [],
-  bestScore: null,
-  forumPosts: INITIAL_FORUM_POSTS
+  bestScore: null
 };
 
 function loadInitialState(): StoredState {
@@ -49,11 +38,7 @@ function loadInitialState(): StoredState {
         ? parsed.completedTopicIds
         : [],
       checkedHabits: Array.isArray(parsed.checkedHabits) ? parsed.checkedHabits : [],
-      bestScore: typeof parsed.bestScore === 'number' ? parsed.bestScore : null,
-      forumPosts:
-        Array.isArray(parsed.forumPosts) && parsed.forumPosts.length > 0
-          ? parsed.forumPosts
-          : INITIAL_FORUM_POSTS
+      bestScore: typeof parsed.bestScore === 'number' ? parsed.bestScore : null
     };
   } catch {
     return DEFAULT_STATE;
@@ -75,9 +60,32 @@ export default function App() {
     }
   }, [state]);
 
+  // Keep UI button sound effects synchronized with narrator mute state
+  useEffect(() => {
+    setUiSoundMuted(narrator.isMuted);
+  }, [narrator.isMuted]);
+
+  // Tactile button sound feedback for every button press across the app
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const btn = target.closest('button, [role="button"]');
+      if (btn && !btn.hasAttribute('disabled')) {
+        playUiSound('tap');
+      }
+    };
+
+    document.addEventListener('click', handleGlobalClick);
+    return () => document.removeEventListener('click', handleGlobalClick);
+  }, []);
+
   const handleToggleCompleteTopic = (topicId: number) => {
     setState((prev) => {
       const exists = prev.completedTopicIds.includes(topicId);
+      if (!exists) {
+        playUiSound('success');
+      }
       return {
         ...prev,
         completedTopicIds: exists
@@ -90,6 +98,9 @@ export default function App() {
   const handleToggleHabit = (habitId: string) => {
     setState((prev) => {
       const exists = prev.checkedHabits.includes(habitId);
+      if (!exists) {
+        playUiSound('success');
+      }
       return {
         ...prev,
         checkedHabits: exists
@@ -106,43 +117,13 @@ export default function App() {
     }));
   };
 
-  const handleAddForumPost = (topicId: number, content: string) => {
-    const newPost: ForumPost = {
-      id: `post-${Date.now()}`,
-      author: state.userName,
-      role: 'Peserta Belajar',
-      topicId,
-      createdAt: 'Baru saja',
-      content,
-      likes: 0,
-      likedByUser: false
-    };
-    setState((prev) => ({
-      ...prev,
-      forumPosts: [newPost, ...prev.forumPosts]
-    }));
-  };
-
-  const handleToggleLikePost = (postId: string) => {
-    setState((prev) => ({
-      ...prev,
-      forumPosts: prev.forumPosts.map((post) => {
-        if (post.id !== postId) return post;
-        const nextLiked = !post.likedByUser;
-        return {
-          ...post,
-          likedByUser: nextLiked,
-          likes: nextLiked ? post.likes + 1 : Math.max(0, post.likes - 1)
-        };
-      })
-    }));
-  };
-
   const handleUpdateName = (name: string) => {
+    playUiSound('success');
     setState((prev) => ({ ...prev, userName: name }));
   };
 
   const handleResetProgress = () => {
+    playUiSound('soft');
     setState((prev) => ({
       ...prev,
       completedTopicIds: [],
@@ -152,6 +133,7 @@ export default function App() {
   };
 
   const openTopic = (topicId: number) => {
+    playUiSound('open');
     setSelectedTopicId(topicId);
     setActiveTab('home');
     const topic = MATERIAL_TOPICS.find((t) => t.id === topicId);
@@ -175,6 +157,7 @@ export default function App() {
       <CoverScreen
         completedCount={state.completedTopicIds.length}
         onStart={() => {
+          playUiSound('open');
           setShowCover(false);
           narrator.speak(
             'Assalamualaikum sahabat! Selamat datang di Belajar Tawakal. Pilih salah satu dari tujuh materi untuk saya jelaskan.'
@@ -186,7 +169,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen warm-sand-canvas text-[#142234] flex flex-col">
-      {/* Desktop & Tablet Top Bar (Strict 3-zone contract) */}
+      {/* Desktop & Tablet Top Bar (Strict 3-zone contract, Forum removed) */}
       <header className="sticky top-0 z-30 bg-[#F6F2E9]/92 backdrop-blur-md border-b border-[#E3DBC9]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
@@ -230,17 +213,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => switchTab('forum')}
-              className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
-                activeTab === 'forum'
-                  ? 'text-[#0D7A72] border-[#0D7A72] font-semibold'
-                  : 'border-transparent hover:text-[#142234]'
-              }`}
-            >
-              Forum
-            </button>
-            <button
-              type="button"
               onClick={() => switchTab('profile')}
               className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
                 activeTab === 'profile'
@@ -276,7 +248,10 @@ export default function App() {
             onToggleComplete={handleToggleCompleteTopic}
             onToggleHabit={handleToggleHabit}
             onSelectTopic={openTopic}
-            onBackHome={() => setSelectedTopicId(null)}
+            onBackHome={() => {
+              playUiSound('back');
+              setSelectedTopicId(null);
+            }}
             onOpenQuiz={() => switchTab('quiz')}
           />
         )}
@@ -299,15 +274,6 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'forum' && (
-          <ForumView
-            posts={state.forumPosts}
-            userName={state.userName}
-            onAddPost={handleAddForumPost}
-            onToggleLike={handleToggleLikePost}
-          />
-        )}
-
         {activeTab === 'profile' && (
           <ProfileView
             userName={state.userName}
@@ -322,10 +288,10 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile Bottom Tab Navigation (Compact <= 15% viewport height) */}
+      {/* Mobile Bottom Tab Navigation (3 clean tabs: Home, Quiz, Profile) */}
       <nav
         aria-label="Navigasi utama"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-[#E3DBC9] grid grid-cols-4 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-[#E3DBC9] grid grid-cols-3 items-center"
       >
         <button
           type="button"
@@ -349,18 +315,7 @@ export default function App() {
           }`}
         >
           <ClipboardList className="w-5 h-5" />
-          <span className="text-[11px] font-medium leading-none">Quiz</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => switchTab('forum')}
-          className={`h-full flex flex-col items-center justify-center gap-1 cursor-pointer ${
-            activeTab === 'forum' ? 'text-[#0D7A72]' : 'text-slate-500'
-          }`}
-        >
-          <MessageSquare className="w-5 h-5" />
-          <span className="text-[11px] font-medium leading-none">Forum</span>
+          <span className="text-[11px] font-medium leading-none">Kuis</span>
         </button>
 
         <button
@@ -371,7 +326,7 @@ export default function App() {
           }`}
         >
           <User className="w-5 h-5" />
-          <span className="text-[11px] font-medium leading-none">Profile</span>
+          <span className="text-[11px] font-medium leading-none">Profil</span>
         </button>
       </nav>
     </div>

@@ -65,17 +65,6 @@ export interface QuizQuestion {
   explanation: string;
 }
 
-export interface ForumPost {
-  id: string;
-  author: string;
-  role: string;
-  topicId: number;
-  createdAt: string;
-  content: string;
-  likes: number;
-  likedByUser?: boolean;
-}
-
 export const MATERIAL_TOPICS: MaterialTopic[] = [
   {
     id: 1,
@@ -586,41 +575,5 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Doa "Bismillahi tawakkaltu ‘alallah..." merupakan dzikir harian yang melatih kesadaran bahwa setiap langkah berada dalam penjagaan Allah SWT.'
-  }
-];
-
-export const INITIAL_FORUM_POSTS: ForumPost[] = [
-  {
-    id: 'post-1',
-    author: 'Ahmad Fauzan',
-    role: 'Anggota Kelompok 1',
-    topicId: 3,
-    createdAt: 'Hari ini · 08:15',
-    content:
-      'Setelah mencoba simulasi Ikhtiar, Doa, dan Tawakal, saya jadi paham mengapa kita tetap wajib belajar giat sebelum ujian. Ternyata tawakal bukan menggantikan usaha, melainkan melengkapi usaha agar hati tidak cemas.',
-    likes: 12,
-    likedByUser: false
-  },
-  {
-    id: 'post-2',
-    author: 'Siti Aisyah Rahma',
-    role: 'Anggota Kelompok 1',
-    topicId: 2,
-    createdAt: 'Kemarin · 19:40',
-    content:
-      'Ayat favorit saya ada di QS. At-Talaq ayat 3: "Wa may yatawakkal ‘alallāhi fahuwa hasbuh." Rasanya menenangkan sekali mengetahui bahwa Allah menjamin kecukupan bagi hamba yang bersandar kepada-Nya.',
-    likes: 18,
-    likedByUser: true
-  },
-  {
-    id: 'post-3',
-    author: 'Ustadz Ridwan Hakim',
-    role: 'Pembimbing PAI',
-    topicId: 5,
-    createdAt: '2 hari lalu · 14:10',
-    content:
-      'Refleksi untuk teman-teman: coba tuliskan satu contoh situasi minggu ini di mana kalian sudah berusaha maksimal, lalu bagaimana kalian melatih rasa rida terhadap hasilnya?',
-    likes: 24,
-    likedByUser: false
   }
 ];

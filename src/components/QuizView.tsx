@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Award, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { MATERIAL_TOPICS, QUIZ_QUESTIONS } from '../data/tawakalData';
+import { playUiSound } from '../utils/soundEffects';
 
 interface QuizViewProps {
   bestScore: number | null;
@@ -24,6 +25,11 @@ export function QuizView({ bestScore, onSaveScore, onBackToMaterials }: QuizView
 
   const handleSelectOption = (optionIndex: number) => {
     if (hasAnsweredCurrent || submitted) return;
+    if (optionIndex === currentQuestion.correctIndex) {
+      playUiSound('success');
+    } else {
+      playUiSound('soft');
+    }
     setAnswers((prev) => ({
       ...prev,
       [currentQuestion.id]: optionIndex
@@ -35,12 +41,14 @@ export function QuizView({ bestScore, onSaveScore, onBackToMaterials }: QuizView
       setCurrentIndex((prev) => prev + 1);
     } else {
       const finalScore = Math.round((correctCount / totalQuestions) * 100);
+      playUiSound(finalScore >= 70 ? 'success' : 'open');
       onSaveScore(finalScore);
       setSubmitted(true);
     }
   };
 
   const handleReset = () => {
+    playUiSound('soft');
     setAnswers({});
     setCurrentIndex(0);
     setSubmitted(false);
