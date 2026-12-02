@@ -1,0 +1,53 @@
+name: Build APK Belajar Tawakal
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Build APK Offline (Capacitor Android)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & sync offline web assets
+        run: |
+          npm install
+          npm run android:sync
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare APK file name
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Belajar-Tawakal.apk
+
+      - name: Upload Belajar-Tawakal.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Belajar-Tawakal-APK
+          path: Belajar-Tawakal.apk
+          retention-days: 30

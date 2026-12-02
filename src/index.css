@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle Islamic geometric dot grid for cover and medallions */
+.islamic-night-bg {
+  background-color: #071324;
+  background-image:
+    radial-gradient(circle at 50% 34%, rgba(212, 168, 83, 0.14) 0%, rgba(11, 28, 52, 0.4) 38%, rgba(7, 19, 36, 0.98) 76%),
+    radial-gradient(rgba(212, 168, 83, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px;
+}
+
+.warm-sand-canvas {
+  background-color: #F6F2E9;
+  background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(246, 242, 233, 0) 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

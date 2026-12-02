@@ -1,0 +1,6 @@
+{
+  "name": "Belajar Tawakal — Pembelajaran Agama Islam",
+  "description": "Aplikasi pembelajaran interaktif Pendidikan Agama Islam (Kelompok 1) untuk memahami Tawakal kepada Allah SWT melalui 7 materi inti, simulasi ikhtiar-doa-tawakal, kuis, dan forum refleksi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
