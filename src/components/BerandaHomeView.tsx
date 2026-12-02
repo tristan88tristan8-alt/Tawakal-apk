@@ -99,40 +99,19 @@ export function BerandaHomeView({
   const seventhTopic = MATERIAL_TOPICS[6];
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-[#E3D9C4] bg-gradient-to-b from-[#FAF5E9] via-[#F7F0DF] to-[#F3EAD5] shadow-[0_14px_40px_rgba(20,34,52,0.06)]">
-      {/* Subtle Islamic Arch & Mosque Dome Silhouettes */}
-      <svg
+    <div className="relative overflow-hidden rounded-3xl border border-[#E3D9C4] bg-[#F7F0DF] shadow-[0_14px_40px_rgba(20,34,52,0.08)]">
+      {/* Integrated Classroom Illustration Background (Image 1) */}
+      <img
+        src="/assets/aistudio/IMG-20261202-WA0000_f3221435.jpg"
+        alt=""
         aria-hidden="true"
-        viewBox="0 0 1200 540"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute top-0 left-0 right-0 w-full h-[300px] sm:h-[380px]"
-      >
-        <path
-          fill="#EDE3CC"
-          d="M0,0 L165,0 L165,170 C115,185 88,225 88,275 L88,540 L0,540 Z"
-        />
-        <path
-          fill="#EDE3CC"
-          d="M1200,0 L1035,0 L1035,170 C1085,185 1112,225 1112,275 L1112,540 L1200,540 Z"
-        />
-        <path
-          fill="#F2E9D5"
-          fillOpacity="0.85"
-          d="M270,540 L270,270 C270,150 420,90 600,34 C780,90 930,150 930,270 L930,540 Z"
-        />
-        <path
-          fill="none"
-          stroke="#E0D3B8"
-          strokeWidth="2.5"
-          d="M270,540 L270,270 C270,150 420,90 600,34 C780,90 930,150 930,270 L930,540"
-        />
-        <path
-          fill="none"
-          stroke="#E5DAC2"
-          strokeWidth="1.5"
-          d="M298,540 L298,280 C298,170 434,114 600,62 C766,114 902,170 902,280 L902,540"
-        />
-      </svg>
+        referrerPolicy="no-referrer"
+        className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-50"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF5E9]/86 via-[#F7F0DF]/64 to-[#F3EAD5]/92"
+      />
 
       <div className="relative z-10 px-3 sm:px-6 pt-3.5 pb-4 sm:py-5">
         {/* 1. Compact Greeting Header */}

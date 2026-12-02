@@ -282,14 +282,14 @@ export function Santri3DCanvas({
     );
     const kokoMat = regMat(
       new THREE.MeshStandardMaterial({
-        map: createWovenCanvasTexture('#BFB4A4', 'rgba(160, 148, 134, 0.25)'),
-        roughness: 0.78,
+        map: createWovenCanvasTexture('#C7BFA7', 'rgba(154, 146, 126, 0.25)'),
+        roughness: 0.76,
         metalness: 0.04
       })
     );
     const kokoTrimMat = regMat(
       new THREE.MeshStandardMaterial({
-        color: 0xa89d8d,
+        color: 0x9d957e,
         roughness: 0.68,
         metalness: 0.05
       })
@@ -642,6 +642,15 @@ export function Santri3DCanvas({
     lowerJaw.position.set(0, -0.003, 0.01);
     mouthGroup.add(lowerJaw);
 
+    // Neat stylized chin beard / janggut (matching Image 3 narrator)
+    const chinBeard = new THREE.Mesh(
+      regGeo(new THREE.SphereGeometry(0.042, 16, 14)),
+      hairMat
+    );
+    chinBeard.scale.set(1.18, 0.95, 0.55);
+    chinBeard.position.set(0, -0.062, 0.212);
+    headGroup.add(chinBeard);
+
     // Articulated Arms (Shoulder -> Upper Arm -> Elbow -> Forearm -> Wrist/Hand)
     const buildArm = (side: -1 | 1) => {
       const shoulderPivot = new THREE.Group();
@@ -711,6 +720,15 @@ export function Santri3DCanvas({
       ringFinger.position.set(side * 0.032, -0.072, 0.004);
       ringFinger.rotation.x = 0.35;
       handPivot.add(ringFinger);
+
+      const pinkyFinger = new THREE.Mesh(
+        regGeo(new THREE.CapsuleGeometry(0.0095, 0.025, 6, 10)),
+        skinMat
+      );
+      pinkyFinger.position.set(side * 0.046, -0.064, 0.0);
+      pinkyFinger.rotation.z = -side * 0.18;
+      pinkyFinger.rotation.x = 0.28;
+      handPivot.add(pinkyFinger);
 
       return { shoulderPivot, elbowPivot, handPivot };
     };
@@ -878,14 +896,14 @@ export function Santri3DCanvas({
       lowerJaw.position.y = -0.004 - mouthTarget * 0.026;
       upperLip.position.y = 0.004 + mouthTarget * 0.006;
 
-      // Overlapping Left Arm (viewer's right — fluidly sweeps & presents toward the center circle!)
-      let targetLeftShoulderZ = 0.24 + Math.sin(t * 1.8) * 0.065;
-      let targetLeftShoulderX = 0.05 + Math.cos(t * 1.5) * 0.055;
-      let targetLeftElbowX = -0.3 + Math.sin(t * 1.8 - 0.5) * 0.08;
-      let targetLeftElbowZ = Math.sin(t * 1.5 - 0.4) * 0.05;
-      let targetLeftHandZ = Math.sin(t * 1.8 - 1.0) * 0.14;
-      let targetLeftHandX = Math.cos(t * 1.8 - 0.8) * 0.1;
-      let targetLeftHandY = Math.sin(t * 1.5) * 0.12;
+      // Overlapping Left Arm (viewer's right — welcoming open-palm stance matching Image 3 + fluid gestures)
+      let targetLeftShoulderZ = 0.56 + Math.sin(t * 1.8) * 0.065;
+      let targetLeftShoulderX = -0.18 + Math.cos(t * 1.5) * 0.055;
+      let targetLeftElbowX = -0.78 + Math.sin(t * 1.8 - 0.5) * 0.08;
+      let targetLeftElbowZ = 0.14 + Math.sin(t * 1.5 - 0.4) * 0.05;
+      let targetLeftHandZ = 0.24 + Math.sin(t * 1.8 - 1.0) * 0.14;
+      let targetLeftHandX = -0.26 + Math.cos(t * 1.8 - 0.8) * 0.1;
+      let targetLeftHandY = -0.68 + Math.sin(t * 1.5) * 0.12;
 
       if (waving && focusedTopic === null && selectEnvelope < 0.2) {
         targetLeftShoulderZ = 1.92 + Math.sin(t * 6) * 0.12;
@@ -895,32 +913,35 @@ export function Santri3DCanvas({
         targetLeftHandZ = Math.sin(t * 12 - 0.6) * 0.38;
         targetLeftHandY = 0.25 + Math.sin(t * 6) * 0.2;
       } else if (focusedTopic !== null) {
-        // Fluid presentation arc toward center circle + expressive conversational motion
+        // Fluid open-palm presentation toward center circle + expressive conversational motion
         const gestureWave = Math.sin(t * 3.5);
         const gestureOverlap = Math.sin(t * 3.5 - 0.55);
         const wristFollow = Math.sin(t * 3.5 - 1.05);
         targetLeftShoulderZ =
-          1.28 + scoopEnvelope * 0.36 + (speaking ? gestureWave * 0.18 : gestureWave * 0.08);
-        targetLeftShoulderX = -0.36 - scoopEnvelope * 0.22 + Math.cos(t * 2.7) * 0.11;
-        targetLeftElbowX = -0.4 - scoopEnvelope * 0.24 + gestureOverlap * 0.19;
-        targetLeftElbowZ = scoopEnvelope * 0.22 + gestureOverlap * 0.1;
-        targetLeftHandZ = 0.24 + wristFollow * 0.26 + scoopEnvelope * 0.14;
-        targetLeftHandX = -0.2 + Math.cos(t * 3.5 - 0.9) * 0.2;
-        targetLeftHandY = -0.38 + Math.sin(t * 3.1 - 0.7) * 0.24;
+          0.95 + scoopEnvelope * 0.36 + (speaking ? gestureWave * 0.18 : gestureWave * 0.08);
+        targetLeftShoulderX = -0.32 - scoopEnvelope * 0.22 + Math.cos(t * 2.7) * 0.11;
+        targetLeftElbowX = -0.64 - scoopEnvelope * 0.2 + gestureOverlap * 0.19;
+        targetLeftElbowZ = 0.18 + scoopEnvelope * 0.18 + gestureOverlap * 0.1;
+        targetLeftHandZ = 0.26 + wristFollow * 0.26 + scoopEnvelope * 0.14;
+        targetLeftHandX = -0.28 + Math.cos(t * 3.5 - 0.9) * 0.2;
+        targetLeftHandY = -0.62 + Math.sin(t * 3.1 - 0.7) * 0.24;
       } else if (defaultPointing && !speaking) {
-        targetLeftShoulderZ = 1.15 + Math.sin(t * 1.9) * 0.08;
-        targetLeftShoulderX = -0.28 + Math.cos(t * 1.6) * 0.07;
-        targetLeftElbowX = -0.36 + Math.sin(t * 1.9 - 0.5) * 0.09;
-        targetLeftHandZ = 0.16 + Math.sin(t * 1.9 - 1.0) * 0.15;
-        targetLeftHandY = -0.24 + Math.sin(t * 1.6) * 0.14;
+        // Image 3 welcoming open-palm pose with gentle alive breathing
+        targetLeftShoulderZ = 0.64 + Math.sin(t * 1.9) * 0.07;
+        targetLeftShoulderX = -0.22 + Math.cos(t * 1.6) * 0.06;
+        targetLeftElbowX = -0.82 + Math.sin(t * 1.9 - 0.5) * 0.08;
+        targetLeftElbowZ = 0.18 + Math.sin(t * 1.5 - 0.4) * 0.05;
+        targetLeftHandZ = 0.26 + Math.sin(t * 1.9 - 1.0) * 0.14;
+        targetLeftHandX = -0.28 + Math.cos(t * 1.6) * 0.08;
+        targetLeftHandY = -0.72 + Math.sin(t * 1.6) * 0.14;
       } else if (speaking) {
-        targetLeftShoulderZ = 0.85 + Math.sin(t * 3.6) * 0.24;
-        targetLeftShoulderX = -0.46 + Math.cos(t * 3.0) * 0.2;
-        targetLeftElbowX = -0.68 + Math.sin(t * 4.2 - 0.5) * 0.26;
-        targetLeftElbowZ = Math.cos(t * 3.2 - 0.4) * 0.16;
-        targetLeftHandZ = Math.sin(t * 4.2 - 1.0) * 0.3;
-        targetLeftHandX = Math.cos(t * 3.6 - 0.8) * 0.24;
-        targetLeftHandY = -0.28 + Math.sin(t * 3.4) * 0.25;
+        targetLeftShoulderZ = 0.78 + Math.sin(t * 3.6) * 0.24;
+        targetLeftShoulderX = -0.42 + Math.cos(t * 3.0) * 0.2;
+        targetLeftElbowX = -0.78 + Math.sin(t * 4.2 - 0.5) * 0.26;
+        targetLeftElbowZ = 0.15 + Math.cos(t * 3.2 - 0.4) * 0.16;
+        targetLeftHandZ = 0.2 + Math.sin(t * 4.2 - 1.0) * 0.3;
+        targetLeftHandX = -0.22 + Math.cos(t * 3.6 - 0.8) * 0.24;
+        targetLeftHandY = -0.62 + Math.sin(t * 3.4) * 0.25;
       }
 
       leftArm.shoulderPivot.rotation.z = THREE.MathUtils.damp(
@@ -966,27 +987,27 @@ export function Santri3DCanvas({
         delta
       );
 
-      // Overlapping Right Arm (viewer's left — expressive explaining palm & gentle scoop)
-      let targetRightShoulderZ = -0.24 - Math.sin(t * 1.85 + 0.6) * 0.065;
-      let targetRightShoulderX = 0.05 + Math.sin(t * 1.55) * 0.055;
-      let targetRightElbowX = -0.28 + Math.cos(t * 1.85) * 0.08;
-      let targetRightElbowZ = Math.sin(t * 1.4) * 0.04;
-      let targetRightHandZ = Math.sin(t * 1.85 - 0.8) * 0.12;
-      let targetRightHandX = Math.cos(t * 1.6) * 0.08;
-      let targetRightHandY = Math.sin(t * 1.4 + 0.5) * 0.1;
+      // Overlapping Right Arm (viewer's left — symmetric welcoming open palm matching Image 3!)
+      let targetRightShoulderZ = -0.62 - Math.sin(t * 1.85 + 0.6) * 0.065;
+      let targetRightShoulderX = -0.2 + Math.sin(t * 1.55) * 0.055;
+      let targetRightElbowX = -0.82 + Math.cos(t * 1.85) * 0.08;
+      let targetRightElbowZ = -0.18 + Math.sin(t * 1.4) * 0.05;
+      let targetRightHandZ = -0.26 + Math.sin(t * 1.85 - 0.8) * 0.12;
+      let targetRightHandX = -0.26 + Math.cos(t * 1.6) * 0.08;
+      let targetRightHandY = 0.72 + Math.sin(t * 1.4 + 0.5) * 0.12;
 
       if (focusedTopic !== null || speaking || scoopEnvelope > 0.02) {
         const activeWave = Math.cos(t * 3.3);
         const activeOverlap = Math.cos(t * 3.3 - 0.55);
         const activeWrist = Math.cos(t * 3.3 - 1.05);
         targetRightShoulderZ =
-          -0.46 - scoopEnvelope * 0.32 - (speaking ? activeWave * 0.18 : activeWave * 0.08);
-        targetRightShoulderX = -0.48 - scoopEnvelope * 0.24 + Math.sin(t * 2.9) * 0.16;
-        targetRightElbowX = -0.78 - scoopEnvelope * 0.18 + activeOverlap * 0.24;
-        targetRightElbowZ = -0.14 + activeOverlap * 0.12;
-        targetRightHandZ = -0.22 + activeWrist * 0.28;
-        targetRightHandX = 0.26 + Math.sin(t * 3.3 - 0.9) * 0.22;
-        targetRightHandY = 0.42 + Math.cos(t * 3.1 - 0.6) * 0.26;
+          -0.68 - scoopEnvelope * 0.28 - (speaking ? activeWave * 0.18 : activeWave * 0.08);
+        targetRightShoulderX = -0.38 - scoopEnvelope * 0.22 + Math.sin(t * 2.9) * 0.16;
+        targetRightElbowX = -0.86 - scoopEnvelope * 0.16 + activeOverlap * 0.22;
+        targetRightElbowZ = -0.2 + activeOverlap * 0.12;
+        targetRightHandZ = -0.24 + activeWrist * 0.26;
+        targetRightHandX = -0.24 + Math.sin(t * 3.3 - 0.9) * 0.22;
+        targetRightHandY = 0.68 + Math.cos(t * 3.1 - 0.6) * 0.26;
       }
 
       rightArm.shoulderPivot.rotation.z = THREE.MathUtils.damp(

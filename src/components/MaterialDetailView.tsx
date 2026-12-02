@@ -24,6 +24,7 @@ import {
 } from '../data/tawakalData';
 import { SpeechNarratorState } from '../hooks/useSpeechNarrator';
 import { IkhtiarDoaTawakalSim } from './IkhtiarDoaTawakalSim';
+import { MenuTopicIllustration } from './MenuTopicIllustration';
 import { Santri3DCanvas } from './Santri3DCanvas';
 
 interface MaterialDetailViewProps {
@@ -121,12 +122,23 @@ export function MaterialDetailView({
               <span>{isCompleted ? 'Sudah Dipelajari' : 'Belum Selesai'}</span>
             </div>
 
-            <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-[#142234] text-balance">
-              {topic.title}
-            </h1>
-            <p className="mt-2 text-base text-slate-600 max-w-3xl leading-relaxed">
-              {topic.subtitle}
-            </p>
+            <div className="mt-2 flex items-center gap-4">
+              <div className="rounded-2xl bg-[#FAF7F0] border border-[#E5DEC9] p-2 shrink-0">
+                <MenuTopicIllustration
+                  topicId={topic.id}
+                  boosted
+                  className="w-14 h-14 sm:w-16 sm:h-16"
+                />
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-[#142234] text-balance">
+                  {topic.title}
+                </h1>
+                <p className="mt-1.5 text-base text-slate-600 max-w-3xl leading-relaxed">
+                  {topic.subtitle}
+                </p>
+              </div>
+            </div>
 
             <div className="mt-5 rounded-xl bg-[#FAF7F0] border border-[#E7DFCE] p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#9C7125]">

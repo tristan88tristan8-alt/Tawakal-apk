@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
@@ -43,11 +46,12 @@ jobs:
 
       - name: Install dependencies & sync offline web assets
         run: |
-          npm install --legacy-peer-deps
+          bun install || npm install --legacy-peer-deps --fetch-retries=5 --fetch-retry-mintimeout=20000
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npm run android:sync
+          npx vite build
+          npx cap sync android
 
       - name: Build Debug APK
         working-directory: android

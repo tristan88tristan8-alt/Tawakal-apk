@@ -157,7 +157,8 @@ export function ArabicMedallion({
                   <div className={compact ? 'my-0.5 sm:my-1' : 'my-1.5'}>
                     <MenuTopicIllustration
                       topicId={selectedTopic.id}
-                      className={compact ? 'w-8 h-8 sm:w-10 sm:h-10' : 'w-11 h-11 sm:w-12 sm:h-12'}
+                      boosted
+                      className={compact ? 'w-9 h-9 sm:w-11 sm:h-11' : 'w-12 h-12 sm:w-14 sm:h-14'}
                     />
                   </div>
 
